@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Agent Skills standard
+    url: https://agentskills.io
+    about: Reference for the Agent Skills format and concepts.
+  - name: Official Feature-Sliced Design documentation
+    url: https://fsd.how
+    about: Canonical FSD documentation referenced by the sveltekit-fsd-lite skill.

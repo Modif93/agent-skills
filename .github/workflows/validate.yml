@@ -1,0 +1,95 @@
+name: validate
+
+on:
+  pull_request:
+    paths:
+      - "skills/**"
+      - "README.md"
+      - ".github/workflows/validate.yml"
+  push:
+    branches: [master, main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        skill:
+          - adr
+          - ddd
+          - ddd-lite
+          - hexagonal
+          - layered-architecture
+          - sveltekit-fsd-lite
+    steps:
+      - uses: actions/checkout@v4
+
+      # 1. SKILL.md body length should stay compact enough for default loading.
+      - name: SKILL.md body size
+        run: |
+          set -euo pipefail
+          skill="${{ matrix.skill }}"
+          file="skills/$skill/SKILL.md"
+          fm_end=$(awk '/^---$/{c++; if(c==2){print NR; exit}}' "$file")
+          if ! [[ "$fm_end" =~ ^[0-9]+$ ]]; then
+            echo "::error file=$file::SKILL.md frontmatter is malformed or missing a closing --- delimiter"
+            exit 1
+          fi
+          total=$(wc -l < "$file")
+          body=$((total - fm_end))
+          echo "$file body: $body / 500 lines"
+          if [ "$body" -gt 500 ]; then
+            echo "::error file=$file::SKILL.md body is $body lines, exceeds the 500-line guidance"
+            exit 1
+          fi
+
+      # 2. Required frontmatter fields must exist.
+      - name: Frontmatter fields
+        run: |
+          set -euo pipefail
+          skill="${{ matrix.skill }}"
+          file="skills/$skill/SKILL.md"
+          frontmatter=$(awk 'BEGIN{c=0} /^---$/{c++; next} c==1{print}' "$file")
+          echo "$frontmatter" | grep -q '^name:' || {
+            echo "::error file=$file::missing name field"
+            exit 1
+          }
+          echo "$frontmatter" | grep -q '^description:' || {
+            echo "::error file=$file::missing description field"
+            exit 1
+          }
+          echo "$frontmatter" | grep -q "^name: $skill$" || {
+            echo "::error file=$file::frontmatter name must match skills/$skill folder"
+            exit 1
+          }
+
+      # 3. Internal links must resolve. Skip external HTTP to keep CI fast.
+      - name: Internal links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress skills/${{ matrix.skill }}/**/*.md skills/README.md README.md
+          fail: true
+
+      # 4. Install the skill via the official CLI to verify it loads.
+      # The CLI rejects skills with malformed frontmatter, so this also serves as
+      # an implicit installability check.
+      - name: Test skill install
+        run: |
+          set -euo pipefail
+          skill="${{ matrix.skill }}"
+          npx -y skills add ./ \
+            --skill "$skill" \
+            --agent claude-code \
+            --copy -g -y
+
+          INSTALL_PATH="$HOME/.claude/skills/$skill"
+          if [ ! -f "$INSTALL_PATH/SKILL.md" ]; then
+            echo "::error::skill not installed at $INSTALL_PATH"
+            ls -la "$HOME/.claude/skills/" || true
+            exit 1
+          fi
+          if [ ! -d "$INSTALL_PATH/references" ]; then
+            echo "::error::references/ directory not installed"
+            exit 1
+          fi
+          echo "Skill installed and verified at $INSTALL_PATH"
