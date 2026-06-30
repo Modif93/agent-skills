@@ -16,10 +16,7 @@ jobs:
       matrix:
         skill:
           - adr
-          - ddd
           - ddd-lite
-          - hexagonal
-          - layered-architecture
           - sveltekit-fsd-lite
     steps:
       - uses: actions/checkout@v4
