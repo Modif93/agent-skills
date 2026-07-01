@@ -17,6 +17,7 @@ jobs:
         skill:
           - adr
           - ddd-lite
+          - electron-sveltekit
           - sveltekit-fsd-lite
     steps:
       - uses: actions/checkout@v4

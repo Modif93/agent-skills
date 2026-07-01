@@ -69,6 +69,19 @@ layered-architecture/
     migration-to-ddd-hexagonal.md  Migration guidance toward DDD/Hexagonal
 ```
 
+### `electron-sveltekit`
+
+Build and serve SvelteKit apps inside Electron desktop applications.
+
+```text
+electron-sveltekit/
+  SKILL.md                    Core Electron + SvelteKit rules
+  references/
+    static-build.md           adapter-static, SPA fallback, asset paths
+    electron-processes.md     main/preload/renderer boundaries and IPC
+    packaging.md              build scripts, packaging, release checklist
+```
+
 ### `sveltekit-fsd-lite`
 
 Apply FSD-Lite, a SvelteKit-oriented Feature-Sliced Design variant.

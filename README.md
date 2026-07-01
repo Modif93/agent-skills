@@ -25,6 +25,9 @@ project-ai-skills/
     layered-architecture/
       SKILL.md
       references/
+    electron-sveltekit/
+      SKILL.md
+      references/
     sveltekit-fsd-lite/
       SKILL.md
       references/
@@ -58,6 +61,10 @@ Apply Hexagonal Architecture (Ports and Adapters) when decoupling core business/
 ### `layered-architecture`
 
 Apply a pragmatic layered backend architecture with endpoints, services, repositories, models, exceptions, core infrastructure, and application setup. Use as a simpler alternative for CRUD-heavy systems.
+
+### `electron-sveltekit`
+
+Build and serve SvelteKit apps inside Electron. Use when configuring adapter-static, Electron main/preload/renderer structure, IPC, packaging, and production desktop build scripts.
 
 ### `sveltekit-fsd-lite`
 
